@@ -25,17 +25,21 @@ Known defects and their workarounds are in [Known issues](known-issues).
 - [Tavern in OBS](userguide-obs) -- adding a player to OBS by hand.
 - [Server settings](userguide-server-settings) -- every tab of the Manage page.
 - [Modules](userguide-modules) -- adding features with a module zip.
+- [Calendar](userguide-calendar) -- events and reminders, for the server and for each room.
 
 ## For developers
 
 - [OBS view links](api-obs-view) -- the URL contract for a player's OBS page.
-- [Modules API](api-modules) -- the admin routes for installing and managing modules.
+- [Module SDK](api-module-sdk) -- writing a module: the manifest, the SDK, and the sandbox.
+- [Modules API](api-modules) -- the routes for installing, managing and running modules.
 - [Theme and design tokens](design-theme) -- the colors every page, and every
   module, must draw from.
 - [Architecture overview](architecture-overview) -- the pieces, the technology,
   and where the code lives.
 - [Modules architecture](architecture-modules) -- how module install and storage
   are built.
+- [Room layout architecture](architecture-room-layout) -- the grid of modules, docked
+  and floating bars, and the layout rules.
 
 See the [repository README](https://github.com/Drowbe/coffee-pub-tavern) for requirements and the
 short install summary.

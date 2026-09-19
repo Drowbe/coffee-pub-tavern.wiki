@@ -11,14 +11,17 @@
 - [Obs](userguide-obs)
 - [Server settings](userguide-server-settings)
 - [Modules](userguide-modules)
+- [Calendar](userguide-calendar)
 
 ### API
+- [Module sdk](api-module-sdk)
 - [Modules](api-modules)
 - [Obs view](api-obs-view)
 
 ### Architecture
 - [Modules](architecture-modules)
 - [Overview](architecture-overview)
+- [Room layout](architecture-room-layout)
 
 ### Design system
 - [Theme](design-theme)

@@ -12,7 +12,7 @@ middle, and a bar of controls sits at the bottom edge like Zoom or Meet.
 Left to right, the bar holds: microphone (with a live level meter inside the button), deafen, camera,
 share screen, layout, away, chat, reactions, settings, the room's launch link if it has one, and
 leave. Keys: **M** microphone, **D** deafen, **V** camera, **C** chat, **R** reactions, **L**
-layout, **1** to **6** send a reaction. Some buttons tuck under a **More** button on a narrow window.
+layout, **1** to **6** send a reaction. As the window narrows, buttons tuck under a **More** button (the three-dot button): the extras first, then chat, then camera, then the microphone. At its smallest the bar is just **More** and leave. On a narrow window, such as a phone, opening chat replaces the video with the chat while the toolbar stays under it, and the chat button brings the video back.
 
 A player with no camera or microphone still joins; whatever is missing is named in the status line
 and your Online picture stands in for the camera.
@@ -41,6 +41,10 @@ Open chat with the speech-bubble button or **C**. It shows an unread badge while
 
 Who may send messages or pictures is set per role on the Roles tab; if a permission is off the
 chat box is hidden.
+
+## Chat, docked, floating or in its own window
+
+Chat opens as a column beside the video. Its header has the same buttons as a module's: one to make it a floating panel you can drag and resize (and a matching button to dock it again), one to open it in a window of its own, and the x to close it. The Calendar and other modules open as more columns after the chat, and the video always keeps some room. If you pop the whole call out, chat and modules come with it. Close the chat's own window and the chat closes.
 
 ## Reactions
 
