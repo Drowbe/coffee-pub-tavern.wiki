@@ -12,6 +12,8 @@
 - [Server settings](userguide-server-settings)
 - [Modules](userguide-modules)
 - [Calendar](userguide-calendar)
+- [Polls](userguide-polls)
+- [Todo](userguide-todo)
 
 ### API
 - [Module sdk](api-module-sdk)
