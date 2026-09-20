@@ -1,6 +1,6 @@
 # Room Layout Architecture
 
-**Audience:** developers changing the room page in Coffee Pub Tavern: the video conference, the chat, or anything that docks beside them.
+**Audience:** developers changing the room page in Coffee Pub Tavern: the conference, the chat, or anything that docks beside them.
 
 How the table's layout is built and the rules that keep it predictable. What a player sees is in [userguide-table](userguide-table); colors are in [design-theme](design-theme).
 
@@ -17,18 +17,18 @@ The stage (`#stage` in `public/room.html`) is a CSS grid. Each **module** owns a
 +-------------------------------+--------------------+
 ```
 
-- **Columns.** One column for video. `.stage.chat-open` adds a second, `var(--chat-w)` wide. The video column takes the rest.
+- **Columns.** One column per docked pane, in order: the conference, the chat, then modules. `syncDock()` in `public/room-modules.js` sets the whole template as `--stage-cols`: one column is flexible (`minmax(0, 1fr)`) and the others are fixed widths. The flexible column is the conference when it is docked, else the first docked pane, so the stage never has an empty column. `.is-flex` marks it and hides its resize handle.
 - **Rows.** `minmax(0, 1fr)` for content, then `auto` for the bars.
 - **Modules.** A `.module` element has `display: contents`, so its content and bar become items of the stage grid, placed by `grid-column` and `grid-row`. Video is `.module-video`, chat is `.module-chat` (the `#chat` element).
-- **Closing chat** hides the chat module and removes its column, so the video content and its bar take the full width.
+- **Closing a pane** hides it and removes its column, so the others take the width. With nothing open the stage shows `#stage-empty`.
 
 The chat's resize handle (`#chat-resize`) is its own grid item spanning both rows, on the chat column's left edge, so dragging it moves the content and the bar together.
 
 ## Docked and floating
 
-A bar is either **docked**, a cell in the bottom row, or **floating**, laid over its own module's content. There is no third state.
+A bar is a cell in the bottom row of its column. In the popped-out window (`body.popout`) the conference keeps its titlebar and its toolbar, and both slide away when the stage goes `.idle` (nothing has moved for a moment): the titlebar up, the toolbar down. Idle takes them out of the flow (`position: absolute` plus a transform), so the tiles take the whole window, and the next movement slides them back. The chat bar stays docked, because the message box needs a fixed place.
 
-The popped-out window makes the video bar floating: `.popout .video-bar` moves to the content's grid area, aligns to the bottom and centers, and the content spans both rows so the video takes the whole height. The toolbar becomes a pill. The chat bar stays docked, because the message box needs a fixed place. Only a floating bar fades when idle.
+A pane that is *floating* (a panel over the page) or in a window of its own has its content and bar stacked in that panel or window; there is no floating bar.
 
 ## Popovers
 
@@ -36,7 +36,7 @@ The settings popover, the reactions tray and the overflow menu live inside the v
 
 ## Narrow windows
 
-`applyLayout()` in `public/room.js` sets `narrow` on the stage below 640px wide (and `compact` below 460px, `tiny` below 300px, which only shrink sizes). With `narrow` and chat open, the grid is a single column: the chat content, then the chat bar, then the video toolbar. The video content is hidden, and the toolbar's chat button closes the chat and brings the video back.
+`applyLayout()` in `public/room.js` sets `narrow` on the stage below 640px wide (and `compact` below 460px, `tiny` below 300px, which only shrink sizes). With `narrow` and chat open, the grid is a single column. In the conference too (`.conference-open` on the stage), the conference stays visible as a strip above the chat: the conference content, the chat content, the chat bar, then the toolbar. The conference is never hidden while the person is in the call, because a hidden conference would leave their microphone or camera live without them seeing it. With the conference closed, the chat takes the whole column.
 
 ## Rules
 
@@ -47,17 +47,43 @@ The settings popover, the reactions tray and the overflow menu live inside the v
 
 `tools/check-room-layout.mjs` enforces the first three, and runs as part of `npm run check`.
 
-## Panes: the chat and modules
+## Panes: the conference, the chat and modules
 
-The chat is a pane like a module: `public/room-modules.js` manages both. Each pane can be **docked** (a column of the grid after the video: video, chat, then modules in the order they opened), **floating** (a draggable, resizable panel in a layer on the page) or in a **window** of its own, and each has the same header buttons to switch. The chat is a native pane: its DOM already exists in the page, and the pane manager moves it between the stage, a floating panel and a popup window (a node moved to another document keeps its listeners, which is also how the whole stage pops out). A module is a frame the host builds in the same places.
+The conference and the chat are panes like a module: `public/room-modules.js` manages all three. Each pane can be **docked** (a column of the grid: conference, chat, then modules in the order they opened), **floating** (a draggable, resizable panel in a layer on the page) or in a **window** of its own, and each has the same titlebar buttons to switch (dock or float, open in a window, close). The conference's close button leaves the call. The chat is a native pane: its DOM already exists in the page, and the pane manager moves it between the stage, a floating panel and a popup window (a node moved to another document keeps its listeners, which is also how the whole stage pops out). A module is a frame the host builds in the same places.
 
-Docked panes set `--dock-cols` on the stage and each part's `grid-column`; together they may not take more than the stage minus a minimum for the video, and shrink in step past that. The chat's width is one of those columns, remembered in `prefs.chatWidth`.
+Docked panes set `--stage-cols` on the stage and each part's `grid-column`; the fixed columns together may not take more than the stage minus a minimum for the flexible one, and shrink in step past that. The chat's width is one of those columns, remembered in `prefs.chatWidth`.
 
 When the call is popped out, the stage moves to the popup window and every pane follows it: docked panes are inside the stage and go with it, a floating chat is carried across, and each module is opened again in the new window, because a frame cannot move between windows without reloading and its messages arrive in the window it lives in. Closing the popout brings everything back.
 
+## The conference pane
+
+The conference's titlebar (`.conference-head`, a `.mod-header` at `--module-header-h`) is the first thing in its content, above the tiles. The overlays for asides, the recall countdown and away (`#aside-overlay`, `#recall-overlay`, `#away-overlay`) are inside the same content, so they cover the conference wherever it is.
+
+Floating or in a window, the conference is not inside the stage, but its tiles and toolbar are styled by an ancestor `.stage`, so the pane manager wraps it in a `.stage.conference-stage` (`def.wrap`). Page code finds its elements through `$()`, which falls back to the conference element, and reads the conference's size (not the stage's) for the `compact` and `tiny` classes. A window has its own document, so the conference registers `onWindow` to attach the idle, outside-click and key listeners there. A pane's `pagehide` handler is registered only after its window has loaded, because the blank page a popup starts as also fires `pagehide` when it navigates, and that must not read as the person closing it. Moving the conference between docked, floating and a window passes `moving: true` to `onChange`, so the call keeps running; only opening or closing it starts or stops the call.
+
+The header at the top of the page holds the controls for the whole app, at the right: the Modules button, Full screen and Pop out, then Sign out. Full screen and Pop out apply to the whole app (they show their exit and pop-in forms while active). Pop out moves the header (`#topbar`) and the stage into the popup, so every control works where you are; the page behind shows `#away` with a "Bring the app back" button. Code that reads header parts looks inside the header element as well as the document (`byId`/`qsa` in `public/brand.js`, and `$()` in `public/room.js`). The header's links would navigate the popup away from the table, so a click on one in the popup brings the app back first and then acts on the page. Idle hides the header along with the titlebar and toolbar (`.popout:has(.stage.idle) .topbar`).
+
+## Remembered layouts
+
+Each room remembers its own layout in the browser (`localStorage`, key `tavern.panels.<room id>`): the panes that were open when it was last used (`__open`, ids in column order) and, per pane, its mode, docked width, floating box and window size. `tavern.panels` alone is what earlier versions kept for every room, and is the starting point for a room with nothing saved.
+
+- `createRoomModules()` in `public/room-modules.js` writes the open list from `update()` (`snapshot()`), so any change of panes is remembered. Nothing is written while the manager is suspended: from the start of a room's teardown (`suspend()`, called first in the Disconnected handler) until the next join has restored its panes (`restore()`), and while a pop-out reopens the modules. Closing every pane on the way out therefore never becomes the layout. An aside has no room id and remembers nothing.
+- `restore()` runs after a join connects: it opens the saved panes (natives first, then modules the room has on), or just the conference for a room with nothing saved. A pane the person no longer has (a permission taken away, a module turned off) is skipped. Hanging up before leaving is remembered like any other change, so the next join has no conference.
+- The room list's "Join with" button writes the same list (`setJoinPanes()`) without joining, so a person can choose a chat-only or Calendar-only join. It lists the conference, the chat and the room's modules, minus what the role does not allow.
+
+## The conference and the call
+
+Being in the room and being in the conference are separate. The page stays connected to the room's LiveKit session for the chat and the modules (chat travels over LiveKit's data channel), and sends and receives audio and video only while the conference pane is open.
+
+- The conference is a native pane (`id: 'conference'`, `order: -1`, `flex: true`, docked only). Its `onChange` in `public/room.js` runs `startCall()` when it opens and `stopCall()` when it closes. The page connects with `autoSubscribe: false`; `startCall()` subscribes to everyone's tracks and publishes the microphone, and `stopCall()` unpublishes, unsubscribes and removes the tiles.
+- A participant attribute, `call` (`on` or `off`), says whether a person is in the conference. The server sets it in the token; the page changes it with `setAttributes`. A tile exists only for a person whose attribute is not `off`, and only while I am in the conference myself (`shownInCall()`). `/api/table` reports `inCall` per person, and the aside route refuses anyone who is not in the conference.
+- The hang-up button closes the conference pane, which leaves the call and stays in the room. Leave room, in the header, disconnects. Closing the pane in a pop-out window first brings the stage back to the page.
+- The Modules menu (`#modules-menu`) is a child of the stage, not of the toolbar, so it works with the conference closed: it opens under the header's Modules button. The conference's menu entry reads "Rejoin call" while it is closed.
+- The "See and join the conference" permission is enforced in the token: without it the token cannot publish or subscribe, and the pane cannot be opened.
+
 ## Docked modules
 
-An installed module can dock as a column after the chat. `public/room-modules.js` adds a `.module.module-docked` element to the stage holding a `.dock-resize` handle and a `.mod-content` with a host-drawn `.mod-header` (at `--module-header-h`) and the module's frame. If the module has set an action bar (`tavern.bar.set`), the section also holds a `.dock-bar` in the bottom row of its column, so its buttons line up with the video toolbar and the chat box, and the content sits above it; with no bar the content spans both rows. The stage sets `--dock-cols` to the docked widths and places each column, so the template is `video | chat (0 until it opens) | docked columns`. Dragging a column's left edge changes only that column's width.
+An installed module can dock as a column after the chat. `public/room-modules.js` adds a `.module.module-docked` element to the stage holding a `.dock-resize` handle and a `.mod-content` with a host-drawn `.mod-header` (at `--module-header-h`) and the module's frame. If the module has set an action bar (`tavern.bar.set`), the section also holds a `.dock-bar` in the bottom row of its column, so its buttons line up with the video toolbar and the chat box, and the content sits above it; with no bar the content spans both rows. The stage sets `--stage-cols` and places each column, so the template is one column per docked pane, with the conference or the first pane flexible. Dragging a column's left edge changes only that column's width.
 
 On a narrow window docked modules are hidden and a module opens floating instead.
 

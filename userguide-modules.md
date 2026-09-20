@@ -4,6 +4,8 @@
 
 A module is a zip file that adds a feature to Tavern, such as the [Calendar](userguide-calendar). The **Modules** tab on the Manage page installs them. A module runs in your browser inside a sandbox, so it can only reach Tavern through what it asks for, and it never runs code on your server. If you are writing one, read [api-module-sdk](api-module-sdk).
 
+Chat and Conference are listed first on the Modules tab as built-in modules. They are always on and cannot be removed; their permissions are the ones already on the Roles tab.
+
 ## Install a module
 
 1. On the Modules tab, choose the zip file and click **Install**.
@@ -15,7 +17,7 @@ The zip can be up to 10 MB. Tavern refuses a zip that holds files it does not al
 ## Where a module shows up
 
 - **In the header.** A module with its own page adds an item to the header for everyone who may see it, such as Calendar. Opened from inside a call it appears over the call, so the call keeps running.
-- **In a call.** A module with a room panel adds a **Modules** button to the call toolbar (the puzzle piece), which lists the modules on for that room. Choose one and it opens as a column beside the video and the chat when the module supports that (video, chat, then the module), or as a floating panel over the call. Drag a docked column's left edge to change its width. The buttons in a pane's header switch it between docked and floating, open it in a window of its own, or close it. Several can be open at once, and each remembers how you had it. On a narrow window a module opens floating. If you pop the whole call out into its own window, the panes come with it.
+- **In a call.** A module with a room panel adds a **Modules** button to the call toolbar (the puzzle piece). Its menu opens just above the button and lists Chat and the modules on for that room, and it is the one place to show or hide them; the button shows an unread count for the chat and for module notifications. Choose one and it opens as a column beside the video and the chat when the module supports that (video, chat, then the module), or as a floating panel over the call. Drag a docked column's left edge to change its width. The buttons in a pane's header switch it between docked and floating, open it in a window of its own, or close it. Several can be open at once, and each remembers how you had it. On a narrow window a module opens floating. If you pop the whole call out into its own window, the panes come with it.
 - **Notifications.** A module can notify you, for example a reminder. It appears as a toast, and as a number on the module's header item and the Modules button until you open the module.
 
 ## Turn a module on in rooms

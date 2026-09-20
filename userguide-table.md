@@ -10,9 +10,32 @@ the header stays, now naming the room you are in with a **Leave room** button, t
 middle, and a bar of controls sits at the bottom edge like Zoom or Meet.
 
 Left to right, the bar holds: microphone (with a live level meter inside the button), deafen, camera,
-share screen, layout, away, chat, reactions, settings, the room's launch link if it has one, and
-leave. Keys: **M** microphone, **D** deafen, **V** camera, **C** chat, **R** reactions, **L**
-layout, **1** to **6** send a reaction. As the window narrows, buttons tuck under a **More** button (the three-dot button): the extras first, then chat, then camera, then the microphone. At its smallest the bar is just **More** and leave. On a narrow window, such as a phone, opening chat replaces the video with the chat while the toolbar stays under it, and the chat button brings the video back.
+share screen, layout, away, reactions, settings, the room's launch link if it has one, and hang up. The
+Modules button, Full screen and Pop out are in the header, to the left of Sign out. Keys: **M** microphone, **D** deafen, **V** camera, **C** chat, **R** reactions, **L**
+layout, **1** to **6** send a reaction. As the window narrows, buttons tuck under a **More** button (the three-dot button): the extras first, then chat, then camera, then the microphone. At its smallest the bar is just **More** and leave. On a narrow window, such as a phone, opening chat puts the conference in a strip above the chat, with the toolbar under both.
+
+## What opens when you join
+
+Each room remembers the panes you had open when you last used it, in which mode (docked, floating or in
+a window), and how big, and opens them again when you join. A room you have not used before opens with
+the conference. Hanging up is remembered too, so hang up and leave, and the room opens without the
+conference next time; the **Join with** button on the room list changes that before you join (see
+[Rooms](userguide-rooms)).
+
+## Leaving the call, staying in the room
+
+The red hang-up button leaves the call, not the room. The conference closes, your microphone and camera
+stop, you stop receiving anyone's audio and video, and your tile disappears for everyone else, but you
+stay in the room and stay online, with the chat and the modules still open. The room's own **Leave
+room** button, in the header, is what leaves the room.
+
+With the conference closed, the Modules button in the header, next to Sign out, still opens the menu. It
+offers **Rejoin call** to bring the conference back, along with the chat and the modules. If nothing at
+all is open, the stage says so and points at that button. In a pop-out window, hang up brings the app back
+to the page first.
+
+A role without **See and join the conference** joins with the conference closed and cannot reopen it: the
+person has the chat and the modules only.
 
 A player with no camera or microphone still joins; whatever is missing is named in the status line
 and your Online picture stands in for the camera.
@@ -26,7 +49,7 @@ order and pin are remembered in your browser.
 
 ## Chat
 
-Open chat with the speech-bubble button or **C**. It shows an unread badge while closed.
+Open chat from the **Modules** button (the puzzle piece) or with **C**. The button shows an unread count while the chat is closed. The Modules button is the one place to show and hide panes: its menu lists Chat and each module the room has on, and choosing one opens or closes it.
 
 - **Formatting.** The buttons above the box add **bold**, *italic*, code and bullet lists, and the
   question mark shows the shortcuts.
@@ -44,7 +67,7 @@ chat box is hidden.
 
 ## Chat, docked, floating or in its own window
 
-Chat opens as a column beside the video. Its header has the same buttons as a module's: one to make it a floating panel you can drag and resize (and a matching button to dock it again), one to open it in a window of its own, and the x to close it. The Calendar and other modules open as more columns after the chat, and the video always keeps some room. If you pop the whole call out, chat and modules come with it. Close the chat's own window and the chat closes.
+The conference has the same titlebar as the chat and every module: the same buttons to float it over the page (and dock it again), to open it in a window of its own, and to close it, which leaves the call. Chat opens as a column beside the video. Its header has the same buttons as a module's: one to make it a floating panel you can drag and resize (and a matching button to dock it again), one to open it in a window of its own, and the x to close it. The Calendar and other modules open as more columns after the chat, and the video always keeps some room. If you pop the whole call out, chat and modules come with it. Close the chat's own window and the chat closes.
 
 ## Reactions
 
@@ -95,7 +118,14 @@ To run the table without browser bars, install it as an app: Chrome and Edge sho
 app** in the settings popover, Safari on macOS has **File, Add to Dock**, and iPhones and iPads use
 **Share, Add to Home Screen**.
 
-In Chrome and Edge the **pop out** button moves the whole table into a small always-on-top window and
-back. Popped out, there is no header: the controls become a round bar floating over the tiles that
-fades away when the pointer rests and comes back on any movement. The page behind keeps its header and
-offers **Bring it back here**.
+In Chrome and Edge the **pop out** button in the header (next to Full screen) moves the whole app, header
+and every pane included, into a small window and back; **Full screen** applies to the whole app too. The
+page behind shows **Bring the app back**, and the button in the header becomes **Pop it back in**. Popped
+out, the header, the conference's titlebar and the toolbar all slide away when the pointer rests and come
+back on any movement, leaving only the tiles. A header link (your profile, the rooms, a module's page)
+brings the app back to the page first.
+
+A pane in a window of its own can come back as a docked column or a floating panel, from the buttons on its titlebar. That includes a module: its window has a titlebar with the same buttons, which work while the room page that opened it is still open.
+
+The conference can also go alone into a window of its own with the button on its titlebar, leaving the
+chat and the modules on the page. Closing that window leaves the call.
