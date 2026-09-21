@@ -13,9 +13,10 @@
 - [Modules](userguide-modules)
 - [Calendar](userguide-calendar)
 - [Maps](userguide-maps)
+- [Places](userguide-places)
+- [Planner](userguide-planner)
 - [Polls](userguide-polls)
 - [Todo](userguide-todo)
-- [Travel](userguide-travel)
 
 ### API
 - [Module sdk](api-module-sdk)
