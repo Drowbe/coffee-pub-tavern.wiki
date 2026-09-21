@@ -12,6 +12,7 @@
 - [Server settings](userguide-server-settings)
 - [Modules](userguide-modules)
 - [Calendar](userguide-calendar)
+- [Maps](userguide-maps)
 - [Polls](userguide-polls)
 - [Todo](userguide-todo)
 - [Travel](userguide-travel)
