@@ -14,6 +14,7 @@
 - [Calendar](userguide-calendar)
 - [Polls](userguide-polls)
 - [Todo](userguide-todo)
+- [Travel](userguide-travel)
 
 ### API
 - [Module sdk](api-module-sdk)
