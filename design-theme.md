@@ -1,9 +1,9 @@
 # Theme and Design Tokens
 
-**Audience:** anyone styling a page, a panel or a module against Coffee Pub Tavern, who needs the
+**Audience:** anyone styling a page, a panel or a module against Coffee Pub Magpie, who needs the
 colors to follow whatever theme the admin has chosen.
 
-Admins can re-theme Tavern from the Theme tab of the Manage page, including light themes. A theme
+Admins can re-theme Magpie from the Theme tab of the Manage page, including light themes. A theme
 changes colors only, never layout. Anything drawn with a fixed color will be unreadable on some
 server, so every color must come from the tokens below.
 
@@ -32,6 +32,9 @@ working. The rest are derived with `color-mix`.
 | `--bg-card` | card background: the small items inside a section, such as member tiles, facts and thumbnails; Auto is `--bg-input` |
 | `--header-bg` | header background, drawn as a soft gradient from this color; Auto is `--bg` |
 | `--header-text` | header text, the server name, breadcrumb and signed-in name; Auto is `--text` |
+| `--nav-primary-bg` | the primary nav's middle zone (the core navigation); Auto is `--header-bg` |
+| `--nav-primary-edge-bg` | the primary nav's left and right zones (the logo and where you are; the system's actions and the time), a whisper darker; Auto is a 3% black overlay on the header colour |
+| `--nav-secondary-bg` | the secondary nav (the space's bar at the table); Auto is a 2% black overlay on the header colour |
 | `--icon` | icons in the page, chat and header; Auto is dim text on the page and a softened header text in the header |
 | `--icon-hover` | icon hover; Auto is `--accent` |
 | `--primary-hover` | Primary buttons on hover; Auto is a lighter `--accent` |
@@ -63,4 +66,4 @@ default theme and unreadable on a light one.
 
 ## Modules
 
-A module runs in a sandboxed frame, so it cannot see Tavern's stylesheet. The host reads the current theme from the page's computed style and hands it to the module on start, and the module SDK sets it on the frame's `:root` as CSS custom properties. A module written to the rules above follows the theme with no code. Tavern also adds a small base stylesheet to each module page (`.btn`, `.btn-primary`, `.card`, styled inputs) built from the same tokens. The rules apply to module authors too; see [api-module-sdk](api-module-sdk).
+A module runs in a sandboxed frame, so it cannot see Magpie's stylesheet. The host reads the current theme from the page's computed style and hands it to the module on start, and the module SDK sets it on the frame's `:root` as CSS custom properties. A module written to the rules above follows the theme with no code. Magpie also adds a small base stylesheet to each module page (`.btn`, `.btn-primary`, `.card`, styled inputs) built from the same tokens. The rules apply to module authors too; see [api-module-sdk](api-module-sdk).

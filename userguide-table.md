@@ -1,6 +1,6 @@
 # The Table
 
-**Audience:** a player using Coffee Pub Tavern in a browser: joining a room, talking, chatting, and
+**Audience:** a player using Coffee Pub Magpie in a browser: joining a room, talking, chatting, and
 stepping away.
 
 ## Join and leave
@@ -71,7 +71,7 @@ chat box is hidden.
 
 ## Chat, docked, floating or in its own window
 
-The conference has the same titlebar as the chat and every module: the same buttons to float it over the page (and dock it again), to open it in a window of its own, and to close it, which leaves the call. Chat opens as a column beside the video. Its header has the same buttons as a module's: one to make it a floating panel you can drag and resize (and a matching button to dock it again), one to open it in a window of its own, and the x to close it. The Calendar and other modules open as more columns after the chat, and the video always keeps some room. If you pop the whole call out, chat and modules come with it. Close the chat's own window and the chat closes.
+The conference has the same titlebar as the chat and every module: the same buttons to float it over the page (and dock it again), to open it in a window of its own, and to close it, which leaves the call. Chat opens as a column beside the video. Its header has the same buttons as a module's: one to make it a floating panel you can drag and resize (and a matching button to dock it again), one to open it in a window of its own, and the x to close it. A floating panel also has a **Snap to a grid** button: on, the panel sits in the cells of a grid over the call (you see the grid while you drag), moving and resizing a cell at a time and keeping its place when the window changes size; off, it floats freely, as before. Each panel remembers its own choice. The room bar (beside Full screen) has the same switch for the whole stage: on, every panel that can float is put on the grid -- docked ones float first -- and any you open later comes up floating and snapped; a slider beside it sets how fine the grid is (you see the grid while you slide). Off, the panels that were docked when you switched it on dock again, and the rest float freely. The room remembers both. The Calendar and other modules open as more columns after the chat, and the video always keeps some room. If you pop the whole call out, chat and modules come with it. Close the chat's own window and the chat closes.
 
 ## Reactions
 
@@ -88,7 +88,7 @@ for when something else needs the room quiet for a minute. Only you are affected
 ## Away
 
 The moon button pauses your microphone and camera and marks your tile so everyone knows. When you
-click it, Tavern asks for an optional **away message** (up to 200 characters, several lines allowed).
+click it, Magpie asks for an optional **away message** (up to 200 characters, several lines allowed).
 Ctrl or Cmd plus Enter, or **Go away**, confirms. Everyone else sees your message on your tile in
 place of "Away"; leave it empty to show plain "Away". Click the button again to come back, and only
 the microphone and camera that were on before come back on.

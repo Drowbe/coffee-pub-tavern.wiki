@@ -1,18 +1,25 @@
 # OBS View Links
 
 **Audience:** someone building an integration, or adding a player to OBS by hand, who needs the exact
-form of a Coffee Pub Tavern view URL.
+form of a Coffee Pub Magpie view URL.
 
 Every player has two view pages, each on a transparent background, meant to be loaded as an OBS
 Browser Source. Coffee Pub Studio builds and maintains them automatically; this is the contract it and
 any other caller relies on. How to add one by hand is in
 [userguide-obs](userguide-obs).
 
+The pages are served by the bundled **Stream** module, which claims the `view` path as its keyed page
+(see "Keyed pages" in [the SDK guide](api-module-sdk)). The URL, its parameters and the pictures
+below are the same whichever code answers. With the module turned off or uninstalled, a view URL answers
+404 with a sentence saying which module serves it; `GET /api/status` lists the keyed paths currently
+served in `pages` (`"view"` among them while the module is on), so a caller can tell before it loads
+one.
+
 ## The URL
 
 ```
-https://tavern.<domain>/view/<key>?s=<stream key>&kind=player
-https://tavern.<domain>/view/<key>?s=<stream key>&kind=character
+https://host.<domain>/view/<key>?s=<stream key>&kind=player
+https://host.<domain>/view/<key>?s=<stream key>&kind=character
 ```
 
 `<key>` is the player's account key, the eight-character identifier that never changes when a login or
@@ -35,7 +42,9 @@ already reference it.
 A link never carries a room. The view page reads which room the player is in right now, the same live
 presence that lets it follow them from room to room, and uses that room's own pictures for a slot when
 the player has set any there (with **Use Default Profile Images** off). Otherwise it falls back to the
-player's defaults and then to the server's Default Images. One link keeps working as someone moves
+player's defaults, then to the server's Default Images, and, for the Participant box only, to the
+player's profile photo when no Participant picture is set anywhere (the real photo; never the initials
+plate, and never for the Character box). One link keeps working as someone moves
 between rooms with different picture sets. While someone is in a private aside, their pictures come
 from the room they were pulled out of.
 
