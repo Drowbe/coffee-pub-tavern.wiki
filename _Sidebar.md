@@ -10,6 +10,7 @@
 - [Images](userguide-images)
 - [Obs](userguide-obs)
 - [Server settings](userguide-server-settings)
+- [Environments](userguide-environments)
 - [Modules](userguide-modules)
 - [Calendar](userguide-calendar)
 - [Assistant](userguide-assistant)

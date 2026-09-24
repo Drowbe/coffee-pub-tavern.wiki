@@ -24,6 +24,7 @@ Known defects and their workarounds are in [Known issues](known-issues).
   each player.
 - [Magpie in OBS](userguide-obs) -- adding a player to OBS by hand.
 - [Server settings](userguide-server-settings) -- every tab of the Manage page.
+- [Your environment](userguide-environments) -- an owner's view on a hosted server: the plan, the caps, a copy, leaving.
 - [Modules](userguide-modules) -- adding features with a module zip.
 - [Calendar](userguide-calendar) -- events and reminders, for the server and for each room.
 
