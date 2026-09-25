@@ -16,7 +16,7 @@ image is built by GitHub and pulled from `ghcr.io/drowbe/coffee-pub-tavern`.
    ```bash
    openssl rand -hex 8    # LiveKit API key
    openssl rand -hex 32   # LiveKit API secret
-   openssl rand -hex 8    # your admin password
+   openssl rand -hex 8    # the server admin's password
    ```
 2. **DNS.** Add two records at your DNS provider pointing at your public IP, the same address your
    Foundry hostname uses: `magpie.<domain>` and `livekit.<domain>`. If the provider offers proxying
@@ -24,8 +24,8 @@ image is built by GitHub and pulled from `ghcr.io/drowbe/coffee-pub-tavern`.
 3. **Router.** Forward to the NAS's LAN address: `7881` TCP, `7882` UDP, `3478` UDP. Ports 80 and 443
    already reach Nginx Proxy Manager.
 4. **Container Station.** Applications, Create, give it the name `magpie`, paste the contents of
-   `docker-compose.yml`, replace the `CHANGE_ME` values (domain, API key, API secret, admin
-   password), and click Create. Both containers should show green within a minute.
+   `docker-compose.yml`, replace the `CHANGE_ME` values (domain, API key, API secret, the
+   admin's login and password), and click Create. Both containers should show green within a minute.
 5. **Nginx Proxy Manager.** Two proxy hosts, each with a Let's Encrypt certificate and Force SSL:
    - `livekit.<domain>` to scheme http, forward host = NAS LAN address, port `7880`, **Websockets
      Support on**.
@@ -36,24 +36,52 @@ Camera access requires HTTPS, which the proxy provides. Players need nothing but
 
 ## Sign in as the admin
 
-Open `https://magpie.<domain>/`, sign in as `gm` with the admin password from the compose file, and
-choose the gear icon to open the Manage page. Add your players under **Users** and send each of them
-a login and password, or a personal link; see [Accounts, roles and permissions](userguide-accounts).
+The compose file holds one account, the server's **admin**: `ADMIN_LOGIN` and `ADMIN_PASSWORD`. Open
+`https://magpie.<domain>/`, sign in with them, and choose the gear icon to open the Manage page. Add your
+players under **Users** and send each of them a login and password, or a personal link; see
+[Accounts, roles and permissions](userguide-accounts). If someone else will run the server day to day, make
+them an **Owner** there; owners are made in Manage, never in the compose file, and a server doesn't need one.
 
-The admin account named in the compose file is checked on every start: it is created if missing, and
-its password is reset to the compose value if it differs. If you forget the admin password, change
-`ADMIN_PASSWORD` in Container Station and restart the container.
+The admin is checked on every start: it is made if it is missing, and its password is reset to the compose value
+when it differs. If you forget the password, change `ADMIN_PASSWORD` in Container Station and restart the
+container. Its profile shows "Admin: runs this server". Nobody can change its role, login, password, personal
+link or two-step sign-in from Manage, or delete it; the compose file (and, for two-step sign-in, the lockout
+bypass below) is how it gets back in.
+
+Without `ADMIN_PASSWORD`, a brand-new server makes an admin called `admin` (or `ADMIN_LOGIN`) with a random
+password and prints it in the log once. A server that already has accounts makes nothing and changes nobody;
+the log says "This install has no server admin. Set ADMIN_LOGIN and ADMIN_PASSWORD, then restart, to have one."
+
+**Older names.** `ADMIN_USER` and `TAVERN_ADMIN_USER` are no longer read, from version 0.4.0: if your compose
+file still sets one, the admin's login is `admin` until you set `ADMIN_LOGIN`, and the log says "ADMIN_USER is no
+longer read: use ADMIN_LOGIN instead." on every start. `TAVERN_ADMIN_PASSWORD`, `TAVERN_ADMIN_KEY` and
+`ADMIN_KEY` are no longer read either, and the log says "TAVERN_ADMIN_PASSWORD is no longer read: use
+ADMIN_PASSWORD instead." (with the name you set). **Move the value to `ADMIN_PASSWORD` before you update:** if
+one of these was your only password setting, a new server makes a random admin password instead, and a server
+that already has accounts makes no admin at all.
+`OWNER_PASSWORD`, from the previous version, is ignored: "OWNER_PASSWORD is ignored: owners are made in Manage.
+Use ADMIN_PASSWORD for the server's admin." If you set it in that version, put the same login and password in
+`ADMIN_LOGIN` and `ADMIN_PASSWORD`, and that account becomes the admin again on the next start; without them,
+the owners run the server and there is no admin.
+
+**A template (optional).** To set the server up for one use from the start, such as planning trips, add
+`TEMPLATE: "travel"` to the compose file before the first start. It is read only when the data folder is new; see
+[Templates](userguide-templates).
 
 ## Update it later
 
 An install made before the product's rename keeps its old names: the containers `tavern-app` and
-`tavern-livekit`, the data path `/share/appdata/tavern` and the `TAVERN_ADMIN_*` variables all still work
-(the old variable names are honoured, and the old session cookie and data file are carried over on start).
+`tavern-livekit` and the data path `/share/appdata/tavern` all still work (the old session cookie and data file
+are carried over on start). The `TAVERN_ADMIN_*` variables do not: see **Older names** above.
 Do not change the volume path of an existing install: the data lives there.
 
 
 In Container Station, pull the new image for the `magpie` application and recreate it. Users,
 images and settings live in `/share/appdata/magpie`, so nothing is lost.
+
+Take a copy of `/share/appdata/magpie` before you update. An update can bring the data up to date for the
+new version, and an older version then refuses to open it rather than misread it: going back to an older
+image means putting back that copy as well.
 
 ## Environments: one server, several groups
 
@@ -74,28 +102,30 @@ To switch environments on, with the server already running as above:
    is not in the list, name each environment explicitly on the certificate instead (`admin.<base>`,
    `<slug>.<base>`, one per environment) with the ordinary challenge, and add a name whenever you create one.
    Force SSL and HTTP/2 as before.
-3. **The container, for one start.** Take a copy of `/share/appdata/magpie` first. Remove
-   `ADMIN_USER` and `ADMIN_PASSWORD` (they apply only to a server without a base domain) and
-   add:
+3. **The container, for one start.** Take a copy of `/share/appdata/magpie` first. Keep `ADMIN_LOGIN` and
+   `ADMIN_PASSWORD`: with a base domain they are the **host admin**, who signs in to the host console. Add:
    ```yaml
    BASE_DOMAIN: "magpie.example.com"
-   MIGRATE_TENANT_SLUG: "thepub"      # what your existing server becomes; used once
-   HOST_ADMIN_LOGIN: "yourlogin"       # the host console account; seeded once
-   HOST_ADMIN_PASSWORD: "a strong one"
+   MIGRATE_ENVIRONMENT_SLUG: "thepub" # what your existing server becomes; used once
    ```
-   Recreate the container. On that start the existing data moves into `tenants/<slug>/` on the same
+   Recreate the container. On that start the existing data moves into `environments/<slug>/` on the same
    volume and the environment is recorded; everyone's accounts, spaces and layouts come with it, at
-   `https://<slug>.<base>`.
+   `https://<slug>.<base>`, and the install's admin becomes that environment's owner. The host admin's
+   password is reset to `ADMIN_PASSWORD` on every start; other host admins are left alone. The old names
+   `HOST_ADMIN_LOGIN`, `HOST_ADMIN_PASSWORD` and `MIGRATE_TENANT_SLUG` are no longer read, from version 0.4.0,
+   and the log names the one to use instead. A server that still sets only `HOST_ADMIN_*` keeps its existing
+   host admins, but no host admin is created or has its password reset until you set `ADMIN_LOGIN` and
+   `ADMIN_PASSWORD`. `MIGRATE_TENANT_SLUG` moves nothing: use `MIGRATE_ENVIRONMENT_SLUG`.
 
 **Two-step sign-in, and getting back in.** Three switches, one inside the other. `ENABLE_MFA` (in the
 compose file, `"true"` by default) says whether the server offers a second step at all; with it off nobody is
-asked and nobody can set one up. When it is offered, each environment's admin chooses on Manage > Server
+asked and nobody can set one up. When it is offered, each environment's owners choose on Manage > Environment
 whether to **require** it of everyone, and otherwise each person chooses on their own profile. Host admins
 set theirs up on the console's Host tab, and `HOST_MFA_REQUIRED: "true"` makes it mandatory for them. The
 secrets are encrypted with a key the server makes on first start (`secrets.key` beside the data on a single
 server, inside `host.json` with environments), so an environment's export carries nothing readable. If an
-admin is locked out, set `ADMIN_MFA_LOCKOUT_BYPASS: "true"` and recreate the container: admins and host
-admins are then signed in on the password alone (members are still asked), their profile offers **Reset my
+owner or the admin is locked out, set `ADMIN_MFA_LOCKOUT_BYPASS: "true"` and recreate the container: owners,
+the server's admin and host admins are then signed in on the password alone (members are still asked), their profile offers **Reset my
 second factor** with the password, and Manage and the console show a banner until you set it back to
 `"false"`. Nothing is deleted by either switch.
 
@@ -116,14 +146,63 @@ provider's card handling out of it. A lapsed environment is past due for fourtee
 for its owners, then goes to the free plan's caps; nothing is ever deleted by billing. An owner can
 download a copy of their environment and ask for its deletion from Manage; a host admin carries the
 deletion out from the console.
-4. **Then** remove the last three variables, keep `BASE_DOMAIN`, and recreate again. They were read once.
+4. **Then** remove `MIGRATE_ENVIRONMENT_SLUG`, keep the rest, and recreate again. It was read once.
+
+A server that already had environments before this version renames its folders on its first start:
+`tenants/` becomes `environments/` and `tenants-deleted/` becomes `environments-deleted/`. Nothing else
+changes, the change is noted in `host.json`, and a copy of `host.json` as it was is kept in
+`pre-names-host/`. From version 0.4.0 these copies (the host's `pre-names-host/` and each environment's
+`pre-names/`) are deleted on the start after the one that made them; take your own copy of the data first if
+you want to keep one. If the start stops with a line saying `host.json` lists environments
+under both "tenants" and "environments", open `host.json`, remove whichever list is out of date, and start again.
 
 From there: `https://admin.<base>` is the host console (create an environment with its first owner, set its
-plan, back it up, suspend or delete it aside), `https://<slug>.<base>` each environment, and the bare
+plan, back it up and restore it, suspend it and **Resume** it, or delete it aside, which keeps its data under
+`environments-deleted/`), `https://<slug>.<base>` each environment, and the bare
 `https://<base>` the product page. Two optional variables feed that page: `PRODUCT_NAME` (the name it shows;
 the default is the app's own) and `CONTACT_EMAIL` (where "ask for an environment" writes to). If the base
 domain ever changes, set the new one as `BASE_DOMAIN` and list the old one in `PREVIOUS_BASE_DOMAINS`;
 every old address redirects to the new.
+
+## Back up and restore an environment
+
+A host admin does this from the host console's **Environments** tab. Each environment's card has
+**Backup** and **Restore backup**.
+
+To back one up, click **Backup** on its card. The browser saves the whole environment as a zip named
+`<slug>-<date>.zip`: every setting, account, space, picture and module's data.
+
+To restore one from a backup:
+
+1. Click **Restore backup** on the environment's card, and choose the zip.
+2. The button now reads **Replace its data?**. Click it again within eight seconds to go ahead; after that
+   it goes back to **Restore backup** and nothing happens.
+3. Everything in that environment is replaced by what is in the zip. The message beside the **Environments** heading says
+   "<slug> was restored from <file>." when it worked, or "<slug> was not restored:" and the reason when it
+   did not, in which case nothing was changed.
+
+A backup made by a newer version of Magpie than the one running is refused ("This backup is from a newer
+version of Magpie."), and the environment is left as it was.
+
+## An environment that won't open
+
+An environment's card can carry the tag **won't open**, with a red edge and a dash for every count. Its
+people see a page saying the environment's data is from a newer version of Magpie, or could not be updated;
+every other environment keeps working. The card says which, and names the file and when it happened:
+
+- **Won't open: its data is from a newer version of Magpie.** A newer version of Magpie has run on this
+  environment's data, and this one cannot read it. Run the newer version again, or restore a backup made
+  before it.
+- **Won't open: its data could not be updated.** The data could not be brought up to date on this start.
+  Restore a good backup. The server's log has the details.
+
+After a restore the environment opens straight away, with no restart. If the restored data won't open
+either, the message says "<slug> was restored, but still won't open", and an older backup is the next thing
+to try.
+
+A server with no base domain is one environment, and has no console: if its data is from a newer version,
+the server does not start, and its log says so and names the file. Run the newer version again, or put back
+the copy of the data folder you took before the update.
 
 ## Run it on another machine
 

@@ -4,13 +4,15 @@
 
 ### User guides
 - [Getting started](userguide-getting-started)
-- [Table](userguide-table)
+- [Call](userguide-call)
 - [Accounts](userguide-accounts)
-- [Rooms](userguide-rooms)
+- [Spaces](userguide-spaces)
 - [Images](userguide-images)
 - [Obs](userguide-obs)
-- [Server settings](userguide-server-settings)
+- [Environment settings](userguide-environment-settings)
+- [Themes](userguide-themes)
 - [Environments](userguide-environments)
+- [Templates](userguide-templates)
 - [Modules](userguide-modules)
 - [Calendar](userguide-calendar)
 - [Assistant](userguide-assistant)
@@ -27,12 +29,12 @@
 - [Obs view](api-obs-view)
 
 ### Architecture
+- [Canvas](architecture-canvas)
+- [Environments](architecture-environments)
 - [Module window](architecture-module-window)
 - [Modules](architecture-modules)
 - [Navigation](architecture-navigation)
 - [Overview](architecture-overview)
-- [Room layout](architecture-room-layout)
-- [Tenants](architecture-tenants)
 
 ### Design system
 - [Theme](design-theme)
